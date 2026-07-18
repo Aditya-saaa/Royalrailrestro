@@ -1,0 +1,72 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Analytics — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Last 7 Days</p>
+  <h1>Analytics</h1>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">All-Time Orders</span>
+    <strong class="stat-value">{{ total_orders }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">All-Time Revenue</span>
+    <strong class="stat-value">₹{{ '%d'|format(total_revenue) }}</strong>
+  </div>
+</div>
+
+<div class="admin-panel chart-panel">
+  <div class="admin-panel-head"><h2>Revenue (₹) — Last 7 Days</h2></div>
+  <canvas id="revenueChart" height="220"></canvas>
+</div>
+
+<div class="admin-panel chart-panel">
+  <div class="admin-panel-head"><h2>Orders — Last 7 Days</h2></div>
+  <canvas id="ordersChart" height="220"></canvas>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><h2>Top-Selling Items</h2></div>
+  {% if not top_items %}
+  <p class="empty-state">Not enough order data yet.</p>
+  {% else %}
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Item</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+      <tbody>
+        {% for item in top_items %}
+        <tr><td>{{ item.item_name }}</td><td>{{ item.total_qty }}</td><td>₹{{ '%d'|format(item.total_revenue) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  const labels = {{ day_labels|tojson }};
+  const revenueData = {{ revenue_series|tojson }};
+  const orderData = {{ order_count_series|tojson }};
+  const rootStyles = getComputedStyle(document.documentElement);
+  const railBlue = rootStyles.getPropertyValue('--rail-blue').trim() || '#16324A';
+  const signalRed = rootStyles.getPropertyValue('--signal-red').trim() || '#C1272D';
+
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Revenue', data: revenueData, backgroundColor: railBlue, borderRadius: 4 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('ordersChart'), {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'Orders', data: orderData, borderColor: signalRed, backgroundColor: signalRed, tension: 0.3 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+{% endblock %}

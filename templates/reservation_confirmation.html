@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Reservation Requested — {{ settings.restaurant_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Request Sent</p>
+    <h1>Thanks, {{ res.name.split(' ')[0] }}!</h1>
+    <p class="page-head-sub">We've received your reservation request. Save your reference number below.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="confirm-ticket">
+    <div class="ticket-row ticket-head">
+      <span>{{ settings.restaurant_name|upper }}</span><span>{{ res.reservation_number }}</span>
+    </div>
+    <div class="confirm-status">
+      <span class="ticket-label">Status</span>
+      <strong>{{ status_labels.get(res.status, res.status) }}</strong>
+    </div>
+    <div class="ticket-row ticket-small">
+      <span>{{ res.party_size }} guests</span>
+      <span>{{ res.reservation_date }}</span>
+      <span>{{ res.reservation_time }}</span>
+    </div>
+    <div class="ticket-perf"></div>
+    <div class="ticket-items">
+      <p><strong>Name:</strong> {{ res.name }}</p>
+      <p><strong>Phone:</strong> {{ res.phone }}</p>
+      {% if res.special_requests %}<p><strong>Requests:</strong> {{ res.special_requests }}</p>{% endif %}
+    </div>
+  </div>
+
+  <p class="confirm-help">Questions? Call <a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a> and mention reference <strong>{{ res.reservation_number }}</strong>.</p>
+</div>
+{% endblock %}

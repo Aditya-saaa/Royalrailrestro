@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reservations — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Bookings</p>
+  <h1>Reservations</h1>
+</div>
+
+<div class="filter-pills">
+  <a href="{{ url_for('admin_reservations') }}" class="filter-pill {{ 'active' if status_filter == 'all' }}">All</a>
+  {% for s in statuses %}
+  <a href="{{ url_for('admin_reservations', status=s) }}" class="filter-pill {{ 'active' if status_filter == s }}">{{ status_labels.get(s, s) }}</a>
+  {% endfor %}
+</div>
+
+{% if not reservations %}
+<p class="empty-state">No reservations in this view yet.</p>
+{% else %}
+<div class="order-cards">
+  {% for r in reservations %}
+  <div class="order-card">
+    <div class="order-card-head">
+      <div>
+        <strong>{{ r.reservation_number }}</strong>
+        <span class="order-card-meta">{{ r.reservation_date }} at {{ r.reservation_time }} · {{ r.party_size }} guests</span>
+      </div>
+      <span class="status-pill status-{{ r.status }}">{{ status_labels.get(r.status, r.status) }}</span>
+    </div>
+    <div class="order-card-body">
+      <p><strong>{{ r.name }}</strong> · <a href="tel:{{ r.phone }}">{{ r.phone }}</a></p>
+      {% if r.special_requests %}<p class="order-card-note">{{ r.special_requests }}</p>{% endif %}
+    </div>
+    <form action="{{ url_for('admin_reservation_status', res_id=r.id) }}" method="post" class="order-card-status-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="status" aria-label="Update status for {{ r.reservation_number }}">
+        {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if r.status == s }}>{{ status_labels.get(s, s) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-small btn-primary">Update</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

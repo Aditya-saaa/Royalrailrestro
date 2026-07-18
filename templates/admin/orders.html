@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Orders — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Order Management</p>
+  <h1>Orders</h1>
+</div>
+
+<div class="filter-pills">
+  <a href="{{ url_for('admin_orders') }}" class="filter-pill {{ 'active' if status_filter == 'all' }}">All</a>
+  {% for s in statuses %}
+  <a href="{{ url_for('admin_orders', status=s) }}" class="filter-pill {{ 'active' if status_filter == s }}">{{ status_labels.get(s, s) }}</a>
+  {% endfor %}
+</div>
+
+{% if not orders %}
+<p class="empty-state">No orders in this view yet.</p>
+{% else %}
+<div class="order-cards">
+  {% for o in orders %}
+  <div class="order-card" id="order-{{ o.id }}">
+    <div class="order-card-head">
+      <div>
+        <strong>{{ o.order_number }}</strong>
+        <span class="order-card-meta">{{ o.created_at }}</span>
+      </div>
+      <span class="status-pill status-{{ o.status }}">{{ status_labels.get(o.status, o.status) }}</span>
+    </div>
+    <div class="order-card-body">
+      <p><strong>{{ o.customer_name }}</strong> · <a href="tel:{{ o.customer_phone }}">{{ o.customer_phone }}</a></p>
+      <p class="order-card-type">{{ o.order_type|capitalize }} · {{ o.payment_method|upper }}{% if o.order_type == 'delivery' and o.address %} · {{ o.address }}{% endif %}</p>
+      {% if o.special_instructions %}<p class="order-card-note">Note: {{ o.special_instructions }}</p>{% endif %}
+      <ul class="order-card-items">
+        {% for item in items_by_order.get(o.id, []) %}
+        <li>{{ item.quantity }} × {{ item.item_name }} <span>₹{{ '%d'|format(item.subtotal) }}</span></li>
+        {% endfor %}
+      </ul>
+      <div class="order-card-total">Total: ₹{{ '%d'|format(o.total_amount) }}</div>
+    </div>
+    <form action="{{ url_for('admin_update_status', order_id=o.id) }}" method="post" class="order-card-status-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="status" aria-label="Update status for {{ o.order_number }}">
+        {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if o.status == s }}>{{ status_labels.get(s, s) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-small btn-primary">Update</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit' if event else 'Add' }} Event — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">{{ 'Editing' if event else 'New Event' }}</p>
+  <h1>{{ 'Edit Event' if event else 'Add Event' }}</h1>
+</div>
+
+<form method="post" class="admin-form" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field">
+    <span>Title</span>
+    <input type="text" name="title" value="{{ event.title if event else '' }}" required autofocus>
+  </label>
+  <label class="field">
+    <span>Description</span>
+    <textarea name="description" rows="3">{{ event.description if event else '' }}</textarea>
+  </label>
+  <label class="field">
+    <span>Date</span>
+    <input type="date" name="event_date" value="{{ event.event_date if event else '' }}" required>
+  </label>
+  <label class="field">
+    <span>Photo <span class="optional">(optional)</span></span>
+    <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+  </label>
+  {% if event and event.image_path %}<img src="{{ event.image_path }}" alt="" class="menu-form-preview">{% endif %}
+  <div class="checkbox-row">
+    <label class="checkbox-field">
+      <input type="checkbox" name="is_active" {{ 'checked' if not event or event.is_active }}>
+      <span>Active (visible on site)</span>
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ 'Save Changes' if event else 'Add Event' }}</button>
+    <a href="{{ url_for('admin_events') }}" class="btn btn-ghost">Cancel</a>
+  </div>
+</form>
+{% endblock %}

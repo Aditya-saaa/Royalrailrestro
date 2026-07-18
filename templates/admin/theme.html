@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Theme Editor — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Look &amp; Feel</p>
+  <h1>Theme Editor</h1>
+  <p class="page-head-sub">Change the site's colors and fonts. Applies everywhere immediately.</p>
+</div>
+
+<form method="post" class="admin-form admin-form-wide">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="form-row">
+    <label class="field">
+      <span>Primary color</span>
+      <input type="color" name="theme_primary_color" value="{{ settings.theme_primary_color }}" class="color-input">
+    </label>
+    <label class="field">
+      <span>Accent color</span>
+      <input type="color" name="theme_accent_color" value="{{ settings.theme_accent_color }}" class="color-input">
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label class="field">
+      <span>Heading font</span>
+      <select name="theme_font_display">
+        {% for f in font_choices %}
+        <option value="{{ f }}" {{ 'selected' if settings.theme_font_display == f }}>{{ f }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>Body font</span>
+      <select name="theme_font_body">
+        {% for f in body_font_choices %}
+        <option value="{{ f }}" {{ 'selected' if settings.theme_font_body == f }}>{{ f }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="theme-preview">
+    <span class="eyebrow">Preview</span>
+    <h3 style="color: {{ settings.theme_primary_color }};">The quick brown fox</h3>
+    <button type="button" class="btn btn-primary" style="background: {{ settings.theme_accent_color }};" disabled>Sample Button</button>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Theme</button>
+  </div>
+</form>
+{% endblock %}

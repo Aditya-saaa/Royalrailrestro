@@ -1,0 +1,36 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Customers — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Accounts</p>
+  <h1>Customers</h1>
+</div>
+
+<form method="get" class="user-search">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by name or phone…">
+  <button type="submit" class="btn btn-small btn-primary">Search</button>
+  {% if q %}<a href="{{ url_for('admin_users') }}" class="btn btn-small btn-ghost">Clear</a>{% endif %}
+</form>
+
+{% if not customers %}
+<p class="empty-state">No customers found.</p>
+{% else %}
+<div class="table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Orders</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td><a href="tel:{{ c.phone }}">{{ c.phone }}</a></td>
+        <td>{{ c.email or '—' }}</td>
+        <td>{{ c.order_count }}</td>
+        <td>{{ c.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

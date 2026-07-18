@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Royal Rail Restro{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Welcome Back</p>
+    <h1>Sign In</h1>
+  </div>
+</section>
+
+<div class="wrap auth-wrap">
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span>Phone number</span>
+      <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" autofocus>
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+  </form>
+  <p class="auth-switch">New here? <a href="{{ url_for('customer_signup', next=next) }}">Create an account</a></p>
+</div>
+{% endblock %}

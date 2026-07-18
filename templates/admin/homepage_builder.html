@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Homepage Builder — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Layout</p>
+  <h1>Homepage Builder</h1>
+  <p class="page-head-sub">Show, hide, and reorder the sections on your homepage. Changes apply immediately.</p>
+</div>
+
+<div class="admin-panel">
+  <div class="section-list">
+    {% for s in sections %}
+    <div class="section-row">
+      <div class="section-row-order">
+        <form action="{{ url_for('admin_homepage_move', key=s.key) }}" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="direction" value="up">
+          <button type="submit" class="btn btn-small btn-ghost" aria-label="Move up" {{ 'disabled' if loop.first }}>↑</button>
+        </form>
+        <form action="{{ url_for('admin_homepage_move', key=s.key) }}" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="direction" value="down">
+          <button type="submit" class="btn btn-small btn-ghost" aria-label="Move down" {{ 'disabled' if loop.last }}>↓</button>
+        </form>
+      </div>
+      <strong class="section-row-label">{{ s.label }}</strong>
+      <form action="{{ url_for('admin_homepage_toggle', key=s.key) }}" method="post" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="toggle-switch {{ 'is-on' if s.visible }}" aria-pressed="{{ 'true' if s.visible else 'false' }}" aria-label="Toggle {{ s.label }}">
+          <span class="toggle-knob"></span>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

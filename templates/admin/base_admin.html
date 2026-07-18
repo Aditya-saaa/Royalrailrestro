@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin — Royal Rail Restro{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%231B3A5C'/%3E%3Ctext x='50' y='68' font-size='54' font-family='Georgia' text-anchor='middle' fill='%23D4A017'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+
+{% if session.get('admin_id') %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a href="{{ url_for('admin_dashboard') }}" class="brand admin-brand">
+      <span class="brand-mark">RRR</span>
+      <span class="brand-text">Royal Rail Restro<br>Admin</span>
+    </a>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'admin_dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('admin_analytics') }}" class="{{ 'active' if request.endpoint == 'admin_analytics' }}">Analytics</a>
+      <span class="admin-nav-group">Operations</span>
+      <a href="{{ url_for('admin_kitchen') }}" class="{{ 'active' if request.endpoint == 'admin_kitchen' }}">Kitchen</a>
+      <a href="{{ url_for('admin_orders') }}" class="{{ 'active' if request.endpoint == 'admin_orders' }}">Orders</a>
+      <a href="{{ url_for('admin_reservations') }}" class="{{ 'active' if request.endpoint == 'admin_reservations' }}">Reservations</a>
+      <a href="{{ url_for('admin_messages') }}" class="{{ 'active' if request.endpoint == 'admin_messages' }}">Messages</a>
+      <span class="admin-nav-group">Content</span>
+      <a href="{{ url_for('admin_menu') }}" class="{{ 'active' if request.endpoint in ['admin_menu','admin_menu_add','admin_menu_edit'] }}">Menu</a>
+      <a href="{{ url_for('admin_gallery') }}" class="{{ 'active' if request.endpoint == 'admin_gallery' }}">Gallery</a>
+      <a href="{{ url_for('admin_events') }}" class="{{ 'active' if request.endpoint in ['admin_events','admin_events_add','admin_events_edit'] }}">Events</a>
+      <span class="admin-nav-group">People</span>
+      <a href="{{ url_for('admin_users') }}" class="{{ 'active' if request.endpoint == 'admin_users' }}">Customers</a>
+      <a href="{{ url_for('admin_activity') }}" class="{{ 'active' if request.endpoint == 'admin_activity' }}">Activity Log</a>
+      <span class="admin-nav-group">Site</span>
+      <a href="{{ url_for('admin_settings') }}" class="{{ 'active' if request.endpoint == 'admin_settings' }}">Settings</a>
+      <a href="{{ url_for('admin_seo') }}" class="{{ 'active' if request.endpoint == 'admin_seo' }}">SEO</a>
+      <a href="{{ url_for('admin_features') }}" class="{{ 'active' if request.endpoint == 'admin_features' }}">Features</a>
+      <a href="{{ url_for('admin_homepage_builder') }}" class="{{ 'active' if request.endpoint == 'admin_homepage_builder' }}">Homepage Builder</a>
+      <a href="{{ url_for('admin_theme') }}" class="{{ 'active' if request.endpoint == 'admin_theme' }}">Theme Editor</a>
+      <a href="{{ url_for('admin_change_password') }}" class="{{ 'active' if request.endpoint == 'admin_change_password' }}">Change Password</a>
+      <a href="{{ url_for('home') }}" target="_blank" rel="noopener">View Site ↗</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <span>Signed in as <strong>{{ session.get('admin_username') }}</strong></span>
+      <a href="{{ url_for('admin_logout') }}" class="admin-logout">Log Out</a>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <button class="admin-nav-toggle" id="admin-nav-toggle" aria-label="Toggle menu">☰ Menu</button>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack admin-flash-stack">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% else %}
+{% block guest_content %}{% endblock %}
+{% endif %}
+
+<script>
+  var t = document.getElementById('admin-nav-toggle');
+  if (t) { t.addEventListener('click', function () { document.querySelector('.admin-sidebar').classList.toggle('is-open'); }); }
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

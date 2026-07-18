@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Account — Royal Rail Restro{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">My Account</p>
+    <h1>Hi, {{ customer.name.split(' ')[0] }}</h1>
+  </div>
+</section>
+
+<div class="wrap account-wrap">
+  <div class="contact-card account-profile">
+    <h2>Profile</h2>
+    <p><strong>Name:</strong> {{ customer.name }}</p>
+    <p><strong>Phone:</strong> {{ customer.phone }}</p>
+    {% if customer.email %}<p><strong>Email:</strong> {{ customer.email }}</p>{% endif %}
+    <a href="{{ url_for('customer_logout') }}" class="btn btn-ghost btn-small">Sign Out</a>
+  </div>
+
+  <h2 class="account-orders-head">Order History</h2>
+  {% if not orders %}
+  <p class="empty-state">No orders yet. <a href="{{ url_for('menu') }}">Browse the menu</a> to place your first one.</p>
+  {% else %}
+  <div class="order-cards">
+    {% for o in orders %}
+    <div class="order-card">
+      <div class="order-card-head">
+        <div>
+          <strong>{{ o.order_number }}</strong>
+          <span class="order-card-meta">{{ o.created_at }}</span>
+        </div>
+        <span class="status-pill status-{{ o.status }}">{{ status_labels.get(o.status, o.status) }}</span>
+      </div>
+      <div class="order-card-body">
+        <p class="order-card-type">{{ o.order_type|capitalize }} · ₹{{ '%d'|format(o.total_amount) }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

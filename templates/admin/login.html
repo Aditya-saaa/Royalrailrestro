@@ -1,0 +1,34 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Staff Login — Royal Rail Restro{% endblock %}
+
+{% block guest_content %}
+<div class="admin-login-wrap">
+  <div class="admin-login-card">
+    <div class="brand-mark login-mark">RRR</div>
+    <h1>Admin Login</h1>
+    <p class="login-sub">Staff login for Royal Rail Restro</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" class="login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" required autofocus autocomplete="username">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Log In</button>
+    </form>
+    <a href="{{ url_for('home') }}" class="admin-login-back">← Back to site</a>
+  </div>
+</div>
+{% endblock %}

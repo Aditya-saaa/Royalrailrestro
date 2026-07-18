@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Messages — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Inbox</p>
+  <h1>Messages</h1>
+</div>
+
+{% if not messages %}
+<p class="empty-state">No messages yet.</p>
+{% else %}
+<div class="order-cards">
+  {% for m in messages %}
+  <div class="order-card {{ 'message-unread' if not m.is_read }}">
+    <div class="order-card-head">
+      <div>
+        <strong>{{ m.name }}</strong>
+        <span class="order-card-meta">{{ m.created_at }}</span>
+      </div>
+      {% if not m.is_read %}<span class="status-pill status-pending">New</span>{% endif %}
+    </div>
+    <div class="order-card-body">
+      {% if m.subject %}<p><strong>{{ m.subject }}</strong></p>{% endif %}
+      <p>{{ m.message }}</p>
+      <p class="order-card-type">
+        {% if m.phone %}<a href="tel:{{ m.phone }}">{{ m.phone }}</a>{% endif %}
+        {% if m.email %}{% if m.phone %} · {% endif %}<a href="mailto:{{ m.email }}">{{ m.email }}</a>{% endif %}
+      </p>
+    </div>
+    <div class="order-card-status-form">
+      <form action="{{ url_for('admin_message_toggle_read', msg_id=m.id) }}" method="post" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-small btn-ghost">{{ 'Mark Unread' if m.is_read else 'Mark Read' }}</button>
+      </form>
+      <form action="{{ url_for('admin_message_delete', msg_id=m.id) }}" method="post" class="inline-form" onsubmit="return confirm('Delete this message?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Track Order — Royal Rail Restro{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Order Lookup</p>
+    <h1>Track Your Order</h1>
+    <p class="page-head-sub">Enter your order number and the phone number used when ordering.</p>
+  </div>
+</section>
+
+<div class="wrap track-wrap">
+  <form method="post" class="track-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span>Order number</span>
+      <input type="text" name="order_number" placeholder="RRR-260712-0001" required autocapitalize="characters">
+    </label>
+    <label class="field">
+      <span>Phone number</span>
+      <input type="tel" name="customer_phone" required inputmode="tel">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Track Order</button>
+  </form>
+
+  {% if searched %}
+    {% if order %}
+    <div class="ticket-card confirm-ticket">
+      <div class="ticket-row ticket-head">
+        <span>ROYAL RAIL RESTRO</span><span>{{ order.order_number }}</span>
+      </div>
+      <div class="ticket-row ticket-big confirm-status">
+        <div>
+          <span class="ticket-label">Status</span>
+          <strong>{{ status_labels.get(order.status, order.status) }}</strong>
+        </div>
+      </div>
+      <div class="ticket-row ticket-small">
+        <span>{{ order.order_type|capitalize }}</span>
+        <span>{{ order.payment_method|upper }}</span>
+        <span>{{ order.created_at }}</span>
+      </div>
+      <div class="ticket-perf" aria-hidden="true"></div>
+      <div class="ticket-items">
+        {% for item in items %}
+        <div class="summary-line">
+          <span>{{ item.quantity }} × {{ item.item_name }}</span>
+          <span>₹{{ '%d'|format(item.subtotal) }}</span>
+        </div>
+        {% endfor %}
+        <div class="summary-line summary-total">
+          <span>Total</span>
+          <strong>₹{{ '%d'|format(order.total_amount) }}</strong>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p class="empty-state">No matching order found. Double-check your order number and phone number, or call <a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a>.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

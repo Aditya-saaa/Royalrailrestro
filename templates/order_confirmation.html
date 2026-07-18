@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — Royal Rail Restro{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Order Confirmed</p>
+    <h1>Thank you, {{ order.customer_name.split(' ')[0] }}!</h1>
+    <p class="page-head-sub">Your order has been received by the kitchen. Save your order number to track it.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="ticket-card confirm-ticket">
+    <div class="ticket-row ticket-head">
+      <span>ROYAL RAIL RESTRO</span><span>{{ order.order_number }}</span>
+    </div>
+    <div class="ticket-row ticket-big confirm-status">
+      <div>
+        <span class="ticket-label">Status</span>
+        <strong>{{ status_labels.get(order.status, order.status) }}</strong>
+      </div>
+    </div>
+    <div class="ticket-row ticket-small">
+      <span>{{ order.order_type|capitalize }}</span>
+      <span>{{ order.payment_method|upper }}</span>
+      <span>{{ order.created_at }}</span>
+    </div>
+    <div class="ticket-perf" aria-hidden="true"></div>
+    <div class="ticket-items">
+      {% for item in items %}
+      <div class="summary-line">
+        <span>{{ item.quantity }} × {{ item.item_name }}</span>
+        <span>₹{{ '%d'|format(item.subtotal) }}</span>
+      </div>
+      {% endfor %}
+      <div class="summary-line summary-total">
+        <span>Total</span>
+        <strong>₹{{ '%d'|format(order.total_amount) }}</strong>
+      </div>
+    </div>
+    {% if order.order_type == 'delivery' and order.address %}
+    <div class="ticket-row ticket-small ticket-stub">
+      <span>Deliver to: {{ order.address }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="confirm-actions">
+    <a href="{{ url_for('track_order') }}" class="btn btn-ghost">Track This Order</a>
+    <a href="{{ url_for('menu') }}" class="btn btn-primary">Order Something Else</a>
+  </div>
+
+  <p class="confirm-help">Questions about your order? Call <a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a> and mention order <strong>{{ order.order_number }}</strong>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Gallery — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Photos</p>
+  <h1>Gallery</h1>
+</div>
+
+<div class="admin-panel">
+  <form method="post" action="{{ url_for('admin_gallery_add') }}" enctype="multipart/form-data" class="upload-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span>Image</span>
+      <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif" required>
+    </label>
+    <label class="field">
+      <span>Caption <span class="optional">(optional)</span></span>
+      <input type="text" name="caption" placeholder="e.g. Weekend live music night">
+    </label>
+    <button type="submit" class="btn btn-primary">Upload Photo</button>
+  </form>
+</div>
+
+{% if not images %}
+<p class="empty-state">No photos yet — upload your first one above.</p>
+{% else %}
+<div class="admin-gallery-grid">
+  {% for img in images %}
+  <div class="admin-gallery-item">
+    <img src="{{ img.image_path }}" alt="{{ img.caption }}">
+    <div class="admin-gallery-item-body">
+      <p>{{ img.caption or '—' }}</p>
+      <div class="admin-gallery-actions">
+        <form action="{{ url_for('admin_gallery_move', image_id=img.id) }}" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="direction" value="up">
+          <button type="submit" class="btn btn-small btn-ghost" aria-label="Move up">↑</button>
+        </form>
+        <form action="{{ url_for('admin_gallery_move', image_id=img.id) }}" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="direction" value="down">
+          <button type="submit" class="btn btn-small btn-ghost" aria-label="Move down">↓</button>
+        </form>
+        <form action="{{ url_for('admin_gallery_delete', image_id=img.id) }}" method="post" class="inline-form" onsubmit="return confirm('Delete this photo?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-small btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

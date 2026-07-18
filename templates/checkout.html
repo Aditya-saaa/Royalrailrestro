@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Royal Rail Restro{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Almost There</p>
+    <h1>Checkout</h1>
+  </div>
+</section>
+
+<div class="wrap checkout-wrap">
+  <form method="post" class="checkout-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section">
+      <h2>Your Details</h2>
+      <label class="field">
+        <span>Full name</span>
+        <input type="text" name="customer_name" value="{{ form.get('customer_name','') }}" required autocomplete="name">
+      </label>
+      <label class="field">
+        <span>Phone number</span>
+        <input type="tel" name="customer_phone" value="{{ form.get('customer_phone','') }}" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number">
+      </label>
+    </div>
+
+    <div class="form-section">
+      <h2>Order Type</h2>
+      <div class="radio-row">
+        <label class="radio-pill">
+          <input type="radio" name="order_type" value="takeaway" {{ 'checked' if form.get('order_type','takeaway') == 'takeaway' }}>
+          <span>Takeaway</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="order_type" value="delivery" {{ 'checked' if form.get('order_type') == 'delivery' }}>
+          <span>Delivery</span>
+        </label>
+      </div>
+      <label class="field field-address" id="address-field">
+        <span>Delivery address</span>
+        <textarea name="address" rows="2" placeholder="House no., street, landmark">{{ form.get('address','') }}</textarea>
+      </label>
+    </div>
+
+    <div class="form-section">
+      <h2>Payment</h2>
+      <div class="radio-row">
+        <label class="radio-pill">
+          <input type="radio" name="payment_method" value="cod" {{ 'checked' if form.get('payment_method','cod') == 'cod' }}>
+          <span>Cash on Delivery</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="payment_method" value="upi" {{ 'checked' if form.get('payment_method') == 'upi' }}>
+          <span>UPI (pay at counter/on delivery)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Special Instructions <span class="optional">(optional)</span></h2>
+      <label class="field">
+        <textarea name="special_instructions" rows="2" placeholder="Less spicy, extra napkins, ring the bell twice…">{{ form.get('special_instructions','') }}</textarea>
+      </label>
+    </div>
+
+    <div class="order-summary-card">
+      <h2>Order Summary</h2>
+      {% for line in lines %}
+      <div class="summary-line">
+        <span>{{ line.qty }} × {{ line.name }}</span>
+        <span>₹{{ '%d'|format(line.subtotal) }}</span>
+      </div>
+      {% endfor %}
+      <div class="summary-line summary-total">
+        <span>Total</span>
+        <strong>₹{{ '%d'|format(total) }}</strong>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Place Order · ₹{{ '%d'|format(total) }}</button>
+    <p class="checkout-note">Payment is collected on delivery / at the counter. You'll get an order number to track your order.</p>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    var deliveryRadios = document.querySelectorAll('input[name="order_type"]');
+    var addressField = document.getElementById('address-field');
+    function syncAddress() {
+      var isDelivery = document.querySelector('input[name="order_type"]:checked').value === 'delivery';
+      addressField.classList.toggle('is-visible', isDelivery);
+      addressField.querySelector('textarea').required = isDelivery;
+    }
+    deliveryRadios.forEach(function (r) { r.addEventListener('change', syncAddress); });
+    syncAddress();
+  })();
+</script>
+{% endblock %}

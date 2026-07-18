@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}About — {{ settings.restaurant_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Our Story</p>
+    <h1>About Us</h1>
+  </div>
+</section>
+
+<div class="wrap about-wrap">
+  <div class="about-main">
+    <p class="about-lead">{{ settings.about_text }}</p>
+  </div>
+
+  <div class="highlight-grid about-highlights">
+    <div class="highlight-card">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <h3>Live Music</h3>
+      <p>Regular live sets that turn dinner into an evening out.</p>
+    </div>
+    <div class="highlight-card">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c2 3-1 4-1 7a3 3 0 0 0 6 0c0-1-.5-2-1-2.5.5 2.5-1 3.5-2 3.5-1.5 0-2-1.5-1-3 1.5-2-1-4-1-5Z"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+      <h3>Cosy Fireplace</h3>
+      <p>A warm corner for slow dinners and long conversations.</p>
+    </div>
+    <div class="highlight-card">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v6M8 5l4 3 4-3"/><path d="M4 22c0-5 4-8 8-8s8 3 8 8"/></svg>
+      <h3>Made for Celebrations</h3>
+      <p>Birthdays and kitty parties are a house specialty.</p>
+    </div>
+  </div>
+
+  <div class="contact-card about-info">
+    <h2>Visit Us</h2>
+    <p>{{ restaurant_address }}</p>
+    <p><a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a></p>
+    <p>Open daily · 11:00 AM – 11:00 PM</p>
+    <div class="contact-actions">
+      <a href="{{ url_for('menu') }}" class="btn btn-primary">View Menu</a>
+      <a href="{{ url_for('contact') }}" class="btn btn-ghost">Get Directions</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

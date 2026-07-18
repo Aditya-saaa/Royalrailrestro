@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}SEO — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Search &amp; Sharing</p>
+  <h1>SEO Manager</h1>
+  <p class="page-head-sub">Custom page title and description for search engines. Leave blank to use the site default.</p>
+</div>
+
+<form method="post" class="admin-form admin-form-wide">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for page_key, label in pages %}
+  <div class="seo-page-block">
+    <h2 class="settings-section-head">{{ label }}</h2>
+    <label class="field">
+      <span>Page title</span>
+      <input type="text" name="{{ page_key }}__title" value="{{ seo_rows[page_key].meta_title if page_key in seo_rows else '' }}" maxlength="70">
+    </label>
+    <label class="field">
+      <span>Meta description</span>
+      <textarea name="{{ page_key }}__description" rows="2" maxlength="160">{{ seo_rows[page_key].meta_description if page_key in seo_rows else '' }}</textarea>
+    </label>
+  </div>
+  {% endfor %}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </div>
+</form>
+{% endblock %}

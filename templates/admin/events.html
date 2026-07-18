@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Events — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head admin-head-row">
+  <div>
+    <p class="eyebrow">What's On</p>
+    <h1>Events</h1>
+  </div>
+  <a href="{{ url_for('admin_events_add') }}" class="btn btn-primary">+ Add Event</a>
+</div>
+
+{% if not events %}
+<p class="empty-state">No events yet. Add your first one above.</p>
+{% else %}
+<div class="table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Title</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr class="{{ 'row-unavailable' if not e.is_active }}">
+        <td>{{ e.title }}</td>
+        <td class="mono-cell">{{ e.event_date }}</td>
+        <td>{{ 'Active' if e.is_active else 'Hidden' }}</td>
+        <td class="admin-table-actions">
+          <a href="{{ url_for('admin_events_edit', event_id=e.id) }}" class="btn btn-small btn-ghost">Edit</a>
+          <form action="{{ url_for('admin_events_delete', event_id=e.id) }}" method="post" class="inline-form" onsubmit="return confirm('Delete this event?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

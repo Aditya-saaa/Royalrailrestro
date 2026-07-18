@@ -1,0 +1,34 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Features — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Feature Manager</p>
+  <h1>Features</h1>
+  <p class="page-head-sub">Turn parts of the site on or off. Disabled features are hidden from customers and their pages stop working.</p>
+</div>
+
+{% for category, items in grouped_features.items() %}
+<div class="admin-panel feature-group">
+  <div class="admin-panel-head">
+    <h2>{{ category|capitalize }}</h2>
+  </div>
+  <div class="feature-list">
+    {% for f in items %}
+    <div class="feature-row">
+      <div>
+        <strong>{{ f.label }}</strong>
+        <p>{{ f.description }}</p>
+      </div>
+      <form action="{{ url_for('admin_feature_toggle', key=f.key) }}" method="post" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="toggle-switch {{ 'is-on' if f.enabled }}" aria-pressed="{{ 'true' if f.enabled else 'false' }}" aria-label="Toggle {{ f.label }}">
+          <span class="toggle-knob"></span>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

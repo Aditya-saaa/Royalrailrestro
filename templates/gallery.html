@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Gallery — {{ settings.restaurant_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">A Look Inside</p>
+    <h1>Gallery</h1>
+  </div>
+</section>
+
+<div class="wrap gallery-wrap">
+  {% if not images %}
+  <p class="empty-state">No photos yet — check back soon.</p>
+  {% else %}
+  <div class="gallery-grid">
+    {% for img in images %}
+    <figure class="gallery-item">
+      <img src="{{ img.image_path }}" alt="{{ img.caption or settings.restaurant_name }}" loading="lazy">
+      {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

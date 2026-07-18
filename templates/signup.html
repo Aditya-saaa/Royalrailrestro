@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — Royal Rail Restro{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Create Account</p>
+    <h1>Sign Up</h1>
+    <p class="page-head-sub">Create an account to place orders and track your order history.</p>
+  </div>
+</section>
+
+<div class="wrap auth-wrap">
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span>Full name</span>
+      <input type="text" name="name" value="{{ form.get('name','') }}" required autocomplete="name" autofocus>
+    </label>
+    <label class="field">
+      <span>Phone number</span>
+      <input type="tel" name="phone" value="{{ form.get('phone','') }}" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number">
+    </label>
+    <label class="field">
+      <span>Email <span class="optional">(optional)</span></span>
+      <input type="email" name="email" value="{{ form.get('email','') }}" autocomplete="email">
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input type="password" name="password" required autocomplete="new-password" minlength="8">
+    </label>
+    <label class="field">
+      <span>Confirm password</span>
+      <input type="password" name="confirm_password" required autocomplete="new-password" minlength="8">
+    </label>
+    <p class="optional">At least 8 characters.</p>
+    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('customer_login') }}">Sign in</a></p>
+</div>
+{% endblock %}

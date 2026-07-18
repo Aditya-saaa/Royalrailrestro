@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}{{ settings.restaurant_name }} — North Indian & Chinese, Gaya{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+
+{% if section_visible(sections, 'hero') %}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Gewalbigha &middot; Gaya</p>
+      <h1>{{ settings.hero_heading or settings.restaurant_name }}</h1>
+      <p class="hero-sub">{{ settings.hero_subtitle }}</p>
+
+      <div class="hero-cta">
+        <a href="{{ url_for('menu') }}" class="btn btn-primary">View Menu &amp; Order</a>
+        <a href="{{ url_for('contact') }}" class="btn btn-ghost">Find Us</a>
+      </div>
+
+      <div class="hero-meta">
+        <span class="status-chip {{ 'is-open' if is_open_now else 'is-closed' }}">
+          <span class="dot"></span>{{ 'Open Now' if is_open_now else 'Closed Now' }}
+        </span>
+        <span class="hero-meta-item">11:00 AM – 11:00 PM · Daily</span>
+        <a class="hero-meta-item" href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a>
+      </div>
+    </div>
+
+    <div class="hero-facts">
+      <div class="facts-card">
+        <div class="facts-row">
+          <span class="facts-label">Rating</span>
+          <span class="facts-value">4.0 / 5 · 300+ reviews</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label">Cuisine</span>
+          <span class="facts-value">North Indian &amp; Chinese</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label">Good for</span>
+          <span class="facts-value">Families &amp; Celebrations</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label">Since</span>
+          <span class="facts-value">2024 &middot; New Management</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if section_visible(sections, 'ribbon') %}
+<div class="wrap">
+  <div class="ribbon">
+    <span class="ribbon-badge">Reopened</span>
+    Now under new management — a fresh crew and better service.
+  </div>
+</div>
+{% endif %}
+
+{% if section_visible(sections, 'highlights') %}
+<section class="section highlights">
+  <div class="wrap">
+    <div class="highlight-grid">
+      <div class="highlight-card">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <h3>Live Music</h3>
+        <p>Regular live sets that turn dinner into an evening out.</p>
+      </div>
+      <div class="highlight-card">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c2 3-1 4-1 7a3 3 0 0 0 6 0c0-1-.5-2-1-2.5.5 2.5-1 3.5-2 3.5-1.5 0-2-1.5-1-3 1.5-2-1-4-1-5Z"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+        <h3>Cosy Fireplace</h3>
+        <p>A warm corner for slow dinners and long conversations.</p>
+      </div>
+      <div class="highlight-card">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M7 10v3M5.5 11.5h3M15 11h.01M18 13h.01"/></svg>
+        <h3>Game Zone</h3>
+        <p>Something for the kids — and the kids at heart — while you wait.</p>
+      </div>
+      <div class="highlight-card">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v6M8 5l4 3 4-3"/><path d="M4 22c0-5 4-8 8-8s8 3 8 8"/></svg>
+        <h3>Made for Celebrations</h3>
+        <p>Birthdays and kitty parties are a house specialty — ask us to set one up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if section_visible(sections, 'events') and upcoming_events %}
+<section class="section events-section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What's On</p>
+      <h2>Upcoming Events</h2>
+    </div>
+    <div class="events-grid">
+      {% for e in upcoming_events %}
+      <div class="event-card">
+        {% if e.image_path %}<img src="{{ e.image_path }}" alt="{{ e.title }}">{% endif %}
+        <div class="event-card-body">
+          <span class="event-date">{{ e.event_date }}</span>
+          <h3>{{ e.title }}</h3>
+          {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if section_visible(sections, 'popular_dishes') and signature_items %}
+<section class="section signature">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Crowd Favourites</p>
+      <h2>Popular Dishes</h2>
+    </div>
+    <div class="dish-grid">
+      {% for item in signature_items %}
+      <div class="dish-card">
+        {% if item.image_path %}<img src="{{ item.image_path }}" alt="{{ item.name }}" class="menu-item-photo">{% endif %}
+        <div class="dish-card-top">
+          <span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}" aria-label="{{ 'Vegetarian' if item.is_veg else 'Non-vegetarian' }}"></span>
+          <span class="dish-price">₹{{ '%d'|format(item.price) }}</span>
+        </div>
+        <h3>{{ item.name }}</h3>
+        <p>{{ item.description }}</p>
+        <form action="{{ url_for('cart_add') }}" method="post" class="dish-add">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <input type="hidden" name="qty" value="1">
+          <button type="submit" class="btn btn-small">Add to Cart</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="section-cta">
+      <a href="{{ url_for('menu') }}" class="btn btn-ghost">See Full Menu</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if section_visible(sections, 'story') %}
+<section class="section story">
+  <div class="wrap story-inner">
+    <div>
+      <p class="eyebrow">Our Story</p>
+      <h2>A neighbourhood favourite in Gewalbigha</h2>
+      <p>{{ settings.about_text }}</p>
+      <p>Freshly reopened under new management, the kitchen and service have had a relaunch of their own — same beloved theme, sharper execution.</p>
+    </div>
+    <div class="testimonials">
+      <div class="testimonial-ticket">
+        <p>&ldquo;Friendly, attentive staff and generous portions — service has come a long way since the relaunch.&rdquo;</p>
+        <span>— Recent Google review</span>
+      </div>
+      <div class="testimonial-ticket">
+        <p>&ldquo;A lovely spot for birthday and kitty parties — the team is professional and courteous throughout.&rdquo;</p>
+        <span>— Recent Google review</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if section_visible(sections, 'cta') %}
+<section class="section cta-band">
+  <div class="wrap cta-band-inner">
+    <div>
+      <h2>Ready to order?</h2>
+      <p>Order for delivery or takeaway, or track an order you've already placed.</p>
+    </div>
+    <div class="hero-cta">
+      <a href="{{ url_for('menu') }}" class="btn btn-primary">Order Now</a>
+      <a href="{{ url_for('track_order') }}" class="btn btn-ghost">Track Order</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

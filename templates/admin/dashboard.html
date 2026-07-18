@@ -1,0 +1,77 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head admin-head-row">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>Dashboard</h1>
+  </div>
+  <div class="dashboard-quick-links">
+    <a href="{{ url_for('admin_kitchen') }}" class="btn btn-small btn-primary">Kitchen View</a>
+    <a href="{{ url_for('admin_analytics') }}" class="btn btn-small btn-ghost">Analytics</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Today's Orders</span>
+    <strong class="stat-value">{{ today_count }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Today's Revenue</span>
+    <strong class="stat-value">₹{{ '%d'|format(today_revenue) }}</strong>
+  </div>
+  <div class="stat-card stat-card-alert {{ 'is-active' if pending_count }}">
+    <span class="stat-label">Needs Attention</span>
+    <strong class="stat-value">{{ pending_count }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Menu Items</span>
+    <strong class="stat-value">{{ menu_count }}</strong>
+  </div>
+  <div class="stat-card stat-card-alert {{ 'is-active' if pending_reservations }}">
+    <span class="stat-label">Pending Reservations</span>
+    <strong class="stat-value">{{ pending_reservations }}</strong>
+  </div>
+  <div class="stat-card stat-card-alert {{ 'is-active' if unread_messages }}">
+    <span class="stat-label">Unread Messages</span>
+    <strong class="stat-value">{{ unread_messages }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Registered Customers</span>
+    <strong class="stat-value">{{ customer_count }}</strong>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <h2>Recent Orders</h2>
+    <a href="{{ url_for('admin_orders') }}" class="btn btn-small btn-ghost">View All</a>
+  </div>
+
+  {% if not recent_orders %}
+  <p class="empty-state">No orders yet — once customers start placing orders, they'll show up here.</p>
+  {% else %}
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Order #</th><th>Customer</th><th>Type</th><th>Total</th><th>Status</th><th>Placed</th></tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td><a href="{{ url_for('admin_orders') }}#order-{{ o.id }}">{{ o.order_number }}</a></td>
+          <td>{{ o.customer_name }}</td>
+          <td>{{ o.order_type|capitalize }}</td>
+          <td>₹{{ '%d'|format(o.total_amount) }}</td>
+          <td><span class="status-pill status-{{ o.status }}">{{ status_labels.get(o.status, o.status) }}</span></td>
+          <td>{{ o.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

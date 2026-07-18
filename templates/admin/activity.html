@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Activity Log — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Audit Trail</p>
+  <h1>Activity Log</h1>
+  <p class="page-head-sub">Most recent 150 admin actions.</p>
+</div>
+
+{% if not logs %}
+<p class="empty-state">No activity recorded yet.</p>
+{% else %}
+<div class="table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td class="mono-cell">{{ log.created_at }}</td>
+        <td>{{ log.actor }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.details }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

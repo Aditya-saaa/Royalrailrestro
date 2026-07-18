@@ -1,0 +1,49 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Menu Management — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head admin-head-row">
+  <div>
+    <p class="eyebrow">The Menu</p>
+    <h1>Menu Items</h1>
+  </div>
+  <a href="{{ url_for('admin_menu_add') }}" class="btn btn-primary">+ Add Item</a>
+</div>
+
+{% if not items %}
+<p class="empty-state">No menu items yet. Add your first dish to get started.</p>
+{% else %}
+<div class="table-wrap">
+  <table class="admin-table">
+    <thead>
+      <tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr class="{{ 'row-unavailable' if not item.is_available }}">
+        <td><span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}"></span></td>
+        <td>{{ item.name }}{% if item.is_signature %} <span class="tag-signature">Favourite</span>{% endif %}</td>
+        <td>{{ item.category }}</td>
+        <td class="mono-cell">₹{{ '%d'|format(item.price) }}</td>
+        <td>
+          <form action="{{ url_for('admin_menu_toggle', item_id=item.id) }}" method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="status-pill status-toggle {{ 'status-completed' if item.is_available else 'status-cancelled' }}">
+              {{ 'Available' if item.is_available else 'Hidden' }}
+            </button>
+          </form>
+        </td>
+        <td class="admin-table-actions">
+          <a href="{{ url_for('admin_menu_edit', item_id=item.id) }}" class="btn btn-small btn-ghost">Edit</a>
+          <form action="{{ url_for('admin_menu_delete', item_id=item.id) }}" method="post" class="inline-form" onsubmit="return confirm('Delete this menu item? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

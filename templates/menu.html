@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Menu — Royal Rail Restro{% endblock %}
+{% block body_class %}page-menu{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Our Menu</p>
+    <h1>Menu</h1>
+    <p class="page-head-sub">From tandoori starters to Chinese wok mains. Add dishes to your cart as you go.</p>
+  </div>
+</section>
+
+{% if not ordering_open %}
+<div class="wrap">
+  <div class="ribbon ribbon-paused">
+    <span class="ribbon-badge">Paused</span>
+    Online ordering is temporarily paused — call <a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a> to order.
+  </div>
+</div>
+{% endif %}
+
+{% if grouped_menu %}
+<nav class="route-nav" aria-label="Menu categories">
+  <div class="wrap route-line">
+    {% for category, items in grouped_menu %}
+    <a href="#cat-{{ loop.index }}" class="route-stop">
+      <span class="route-dot"></span>
+      <span class="route-label">{{ category }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</nav>
+{% endif %}
+
+<div class="wrap">
+  {% if not grouped_menu %}
+  <p class="empty-state">The kitchen is updating the menu right now — please check back shortly, or call <a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a>.</p>
+  {% endif %}
+
+  {% for category, items in grouped_menu %}
+  <section class="menu-category" id="cat-{{ loop.index }}">
+    <h2 class="category-title"><span class="category-index">{{ '%02d'|format(loop.index) }}</span>{{ category }}</h2>
+    <div class="menu-grid">
+      {% for item in items %}
+      <article class="menu-item">
+        {% if item.image_path %}<img src="{{ item.image_path }}" alt="{{ item.name }}" class="menu-item-photo">{% endif %}
+        <div class="menu-item-top">
+          <span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}" aria-label="{{ 'Vegetarian' if item.is_veg else 'Non-vegetarian' }}"></span>
+          <h3>{{ item.name }}</h3>
+          {% if item.is_signature %}<span class="tag-signature">Favourite</span>{% endif %}
+        </div>
+        {% if item.description %}<p class="menu-item-desc">{{ item.description }}</p>{% endif %}
+        {% if ordering_open %}
+        <form action="{{ url_for('cart_add') }}" method="post" class="menu-item-add">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <span class="menu-item-price">₹{{ '%d'|format(item.price) }}</span>
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn qty-minus" aria-label="Decrease quantity">−</button>
+            <input type="number" name="qty" value="1" min="1" max="20" class="qty-input" inputmode="numeric">
+            <button type="button" class="qty-btn qty-plus" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="submit" class="btn btn-small">Add</button>
+        </form>
+        {% else %}
+        <span class="menu-item-price">₹{{ '%d'|format(item.price) }}</span>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+
+<a href="{{ url_for('cart_view') }}" class="floating-cart {% if not cart_count %}is-hidden{% endif %}" id="floating-cart">
+  <span>View Cart</span>
+  <span class="floating-cart-count">{{ cart_count }}</span>
+</a>
+{% endblock %}

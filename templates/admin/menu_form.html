@@ -1,0 +1,62 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit' if item else 'Add' }} Menu Item — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">{{ 'Editing' if item else 'New Dish' }}</p>
+  <h1>{{ 'Edit Menu Item' if item else 'Add Menu Item' }}</h1>
+</div>
+
+<form method="post" class="admin-form" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field">
+    <span>Dish name</span>
+    <input type="text" name="name" value="{{ item.name if item else '' }}" required autofocus>
+  </label>
+
+  <label class="field">
+    <span>Photo <span class="optional">(optional)</span></span>
+    <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+  </label>
+  {% if item and item.image_path %}
+  <img src="{{ item.image_path }}" alt="" class="menu-form-preview">
+  {% endif %}
+
+  <label class="field">
+    <span>Description</span>
+    <textarea name="description" rows="2" placeholder="Short, appetite-friendly description">{{ item.description if item else '' }}</textarea>
+  </label>
+
+  <div class="form-row">
+    <label class="field">
+      <span>Price (₹)</span>
+      <input type="number" name="price" value="{{ item.price if item else '' }}" min="0" step="1" required>
+    </label>
+
+    <label class="field">
+      <span>Category</span>
+      <select name="category">
+        {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if item and item.category == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="form-row checkbox-row">
+    <label class="checkbox-field">
+      <input type="checkbox" name="is_veg" {{ 'checked' if not item or item.is_veg }}>
+      <span>Vegetarian</span>
+    </label>
+    <label class="checkbox-field">
+      <input type="checkbox" name="is_signature" {{ 'checked' if item and item.is_signature }}>
+      <span>Mark as a favourite (shown on homepage)</span>
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ 'Save Changes' if item else 'Add Item' }}</button>
+    <a href="{{ url_for('admin_menu') }}" class="btn btn-ghost">Cancel</a>
+  </div>
+</form>
+{% endblock %}

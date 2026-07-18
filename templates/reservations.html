@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Reserve a Table — {{ settings.restaurant_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Book Ahead</p>
+    <h1>Reserve a Table</h1>
+    <p class="page-head-sub">Planning a celebration? Let us know and we'll have a table ready.</p>
+  </div>
+</section>
+
+<div class="wrap auth-wrap reservation-wrap">
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span>Full name</span>
+      <input type="text" name="name" value="{{ form.get('name','') }}" required autocomplete="name">
+    </label>
+    <label class="field">
+      <span>Phone number</span>
+      <input type="tel" name="phone" value="{{ form.get('phone','') }}" required autocomplete="tel" inputmode="tel">
+    </label>
+    <div class="form-row">
+      <label class="field">
+        <span>Party size</span>
+        <input type="number" name="party_size" value="{{ form.get('party_size', 2) }}" min="1" max="30" required>
+      </label>
+      <label class="field">
+        <span>Date</span>
+        <input type="date" name="reservation_date" value="{{ form.get('reservation_date','') }}" required>
+      </label>
+    </div>
+    <label class="field">
+      <span>Time</span>
+      <input type="time" name="reservation_time" value="{{ form.get('reservation_time','') }}" required>
+    </label>
+    <label class="field">
+      <span>Special requests <span class="optional">(optional)</span></span>
+      <textarea name="special_requests" rows="2" placeholder="Birthday setup, high chair, window seat…">{{ form.get('special_requests','') }}</textarea>
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Request Reservation</button>
+    <p class="checkout-note">We'll confirm by phone. Reservations aren't guaranteed until confirmed.</p>
+  </form>
+</div>
+{% endblock %}

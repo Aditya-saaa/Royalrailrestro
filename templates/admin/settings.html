@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Restaurant Settings — Royal Rail Restro Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head">
+  <p class="eyebrow">Restaurant Details</p>
+  <h1>Settings</h1>
+</div>
+
+<form method="post" class="admin-form admin-form-wide" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <h2 class="settings-section-head">Branding</h2>
+  <label class="field">
+    <span>Restaurant name</span>
+    <input type="text" name="restaurant_name" value="{{ settings.restaurant_name }}" required>
+  </label>
+  <label class="field">
+    <span>Logo <span class="optional">(replaces the "RRR" mark in the header)</span></span>
+    <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif">
+  </label>
+  {% if settings.logo_path %}<img src="{{ settings.logo_path }}" alt="" class="menu-form-preview">{% endif %}
+
+  <h2 class="settings-section-head">Homepage</h2>
+  <label class="field">
+    <span>Hero heading</span>
+    <input type="text" name="hero_heading" value="{{ settings.hero_heading }}">
+  </label>
+  <label class="field">
+    <span>Hero subtitle</span>
+    <textarea name="hero_subtitle" rows="2">{{ settings.hero_subtitle }}</textarea>
+  </label>
+  <label class="field">
+    <span>Hero background image <span class="optional">(optional)</span></span>
+    <input type="file" name="hero_image" accept="image/png,image/jpeg,image/webp,image/gif">
+  </label>
+  {% if settings.hero_image_path %}<img src="{{ settings.hero_image_path }}" alt="" class="menu-form-preview">{% endif %}
+  <label class="field">
+    <span>Hero background video <span class="optional">(optional, MP4/WEBM/MOV)</span></span>
+    <input type="file" name="hero_video" accept="video/mp4,video/webm,video/quicktime">
+  </label>
+  {% if settings.hero_video_path %}<p class="optional">Current: {{ settings.hero_video_path.split('/')[-1] }}</p>{% endif %}
+  <label class="field">
+    <span>Footer tagline</span>
+    <input type="text" name="footer_tagline" value="{{ settings.footer_tagline }}">
+  </label>
+  <label class="field">
+    <span>About text <span class="optional">(used on homepage &amp; the About page)</span></span>
+    <textarea name="about_text" rows="4">{{ settings.about_text }}</textarea>
+  </label>
+
+  <h2 class="settings-section-head">Contact &amp; Location</h2>
+  <label class="field">
+    <span>Address</span>
+    <textarea name="address" rows="2" required>{{ settings.address }}</textarea>
+  </label>
+  <div class="form-row">
+    <label class="field">
+      <span>Phone number</span>
+      <input type="text" name="phone" value="{{ settings.phone }}" required>
+    </label>
+    <label class="field">
+      <span>WhatsApp number</span>
+      <input type="text" name="whatsapp_number" value="{{ settings.whatsapp_number }}" placeholder="+91XXXXXXXXXX">
+    </label>
+  </div>
+
+  <h2 class="settings-section-head">Social Links</h2>
+  <div class="form-row">
+    <label class="field">
+      <span>Instagram URL <span class="optional">(leave blank to hide)</span></span>
+      <input type="text" name="instagram_url" value="{{ settings.instagram_url }}">
+    </label>
+    <label class="field">
+      <span>Facebook URL <span class="optional">(leave blank to hide)</span></span>
+      <input type="text" name="facebook_url" value="{{ settings.facebook_url }}">
+    </label>
+  </div>
+  <label class="field">
+    <span>Zomato URL <span class="optional">(leave blank to hide)</span></span>
+    <input type="text" name="zomato_url" value="{{ settings.zomato_url }}">
+  </label>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </div>
+</form>
+{% endblock %}

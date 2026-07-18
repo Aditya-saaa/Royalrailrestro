@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if seo and seo.meta_title %}{{ seo.meta_title }}{% else %}{% block title %}Royal Rail Restro — Gaya{% endblock %}{% endif %}</title>
+<meta name="description" content="{% if seo and seo.meta_description %}{{ seo.meta_description }}{% else %}{{ settings.restaurant_name }} — a North Indian &amp; Chinese restaurant in Gewalbigha, Gaya. Order online for delivery or takeaway.{% endif %}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%231B3A5C'/%3E%3Ctext x='50' y='68' font-size='54' font-family='Georgia' text-anchor='middle' fill='%23D4A017'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family={{ settings.theme_font_display|default('Rajdhani')|replace(' ','+') }}:wght@500;600;700&family={{ settings.theme_font_body|default('Karla')|replace(' ','+') }}:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+  :root {
+    --rail-blue: {{ settings.theme_primary_color|default('#16324A') }};
+    --signal-red: {{ settings.theme_accent_color|default('#C1272D') }};
+    --font-display: '{{ settings.theme_font_display|default('Rajdhani') }}', sans-serif;
+    --font-body: '{{ settings.theme_font_body|default('Karla') }}', sans-serif;
+  }
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="{{ url_for('home') }}" class="brand">
+      {% if settings.logo_path %}
+      <img src="{{ settings.logo_path }}" alt="{{ settings.restaurant_name }}" class="brand-logo-img">
+      {% else %}
+      <span class="brand-mark">RRR</span>
+      {% endif %}
+      <span class="brand-text">{{ settings.restaurant_name }}</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary" id="main-nav">
+      <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' }}">Home</a>
+      <a href="{{ url_for('menu') }}" class="{{ 'active' if request.endpoint == 'menu' }}">Menu</a>
+      {% if feature_enabled('gallery') %}
+      <a href="{{ url_for('gallery') }}" class="{{ 'active' if request.endpoint == 'gallery' }}">Gallery</a>
+      {% endif %}
+      {% if feature_enabled('table_reservations') %}
+      <a href="{{ url_for('reservations') }}" class="{{ 'active' if request.endpoint == 'reservations' }}">Reservations</a>
+      {% endif %}
+      {% if feature_enabled('about_page') %}
+      <a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint == 'about' }}">About</a>
+      {% endif %}
+      {% if feature_enabled('order_tracking') %}
+      <a href="{{ url_for('track_order') }}" class="{{ 'active' if request.endpoint == 'track_order' }}">Track Order</a>
+      {% endif %}
+      {% if feature_enabled('contact_page') %}
+      <a href="{{ url_for('contact') }}" class="{{ 'active' if request.endpoint == 'contact' }}">Find Us</a>
+      {% endif %}
+      {% if customer_id %}
+      <a href="{{ url_for('customer_account') }}" class="{{ 'active' if request.endpoint == 'customer_account' }}">{{ customer_name.split(' ')[0] if customer_name else 'My Account' }}</a>
+      <a href="{{ url_for('customer_logout') }}">Sign Out</a>
+      {% else %}
+      <a href="{{ url_for('customer_login') }}" class="{{ 'active' if request.endpoint == 'customer_login' }}">Sign In</a>
+      {% endif %}
+    </nav>
+
+    <div class="header-actions">
+      <span class="status-chip {{ 'is-open' if is_open_now else 'is-closed' }}">
+        <span class="dot"></span>{{ 'Open Now' if is_open_now else 'Closed' }}
+      </span>
+      <a href="{{ url_for('cart_view') }}" class="cart-link" aria-label="View your cart ({{ cart_count }} items)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9.5" cy="21" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="21" r="1.3" fill="currentColor" stroke="none"/></svg>
+        {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="wrap flash-stack">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <div class="brand-mark footer-mark">RRR</div>
+      <p class="footer-tag">{{ settings.footer_tagline }}</p>
+      <p class="footer-social">
+        {% if settings.instagram_url %}<a href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+        {% if settings.facebook_url %}<span aria-hidden="true">·</span><a href="{{ settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        {% if settings.zomato_url %}<span aria-hidden="true">·</span><a href="{{ settings.zomato_url }}" target="_blank" rel="noopener">Zomato</a>{% endif %}
+        {% if settings.whatsapp_number %}<span aria-hidden="true">·</span><a href="https://wa.me/{{ settings.whatsapp_number|replace(' ','')|replace('+','')|replace('-','') }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      </p>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('menu') }}">Menu</a>
+      <a href="{{ url_for('cart_view') }}">Your Cart</a>
+      {% if feature_enabled('order_tracking') %}<a href="{{ url_for('track_order') }}">Track Order</a>{% endif %}
+      {% if customer_id %}<a href="{{ url_for('customer_account') }}">My Account</a>{% else %}<a href="{{ url_for('customer_signup') }}">Create Account</a>{% endif %}
+    </div>
+    <div>
+      <h3>Visit Us</h3>
+      <p>{{ restaurant_address }}</p>
+      <p><a href="tel:{{ restaurant_phone }}">{{ restaurant_phone }}</a></p>
+      <p>Open daily · 11:00 AM – 11:00 PM</p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© {{ now_year }} {{ settings.restaurant_name }}, Gaya.</span>
+    <a href="{{ url_for('admin_login') }}">Staff Login</a>
+  </div>
+</footer>
+
+{% if settings.whatsapp_number %}
+<a href="https://wa.me/{{ settings.whatsapp_number|replace(' ','')|replace('+','')|replace('-','') }}" target="_blank" rel="noopener" class="whatsapp-float" aria-label="Chat on WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.5.1-.6l.4-.5c.1-.1.2-.3.2-.4.1-.1 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.3-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5-.1.5-.2 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.1c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C3.9 14 3.5 12.6 3.5 11.1 3.5 6.1 7.5 2 12.5 2S21.5 6.1 21.5 11.1 17.5 20.1 12.5 20.1H12z"/></svg>
+</a>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

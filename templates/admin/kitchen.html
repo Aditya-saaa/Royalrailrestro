@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Kitchen — Royal Rail Restro Admin{% endblock %}
+{% block extra_head %}<meta http-equiv="refresh" content="30">{% endblock %}
+
+{% block admin_content %}
+<div class="admin-head admin-head-row">
+  <div>
+    <p class="eyebrow">Live Queue · Refreshes every 30s</p>
+    <h1>Kitchen</h1>
+  </div>
+  <span class="status-pill status-pending kitchen-count">{{ orders|length }} active</span>
+</div>
+
+{% if not orders %}
+<p class="empty-state">No pending or preparing orders right now. 🎉</p>
+{% else %}
+<div class="kitchen-grid">
+  {% for o in orders %}
+  <div class="kitchen-card kitchen-card-{{ o.status }}">
+    <div class="kitchen-card-head">
+      <strong>{{ o.order_number }}</strong>
+      <span class="status-pill status-{{ o.status }}">{{ o.status|capitalize }}</span>
+    </div>
+    <div class="kitchen-card-meta">{{ o.order_type|capitalize }} · {{ o.created_at }}</div>
+    <ul class="kitchen-items">
+      {% for item in items_by_order.get(o.id, []) %}
+      <li><strong>{{ item.quantity }}×</strong> {{ item.item_name }}</li>
+      {% endfor %}
+    </ul>
+    {% if o.special_instructions %}<p class="order-card-note">{{ o.special_instructions }}</p>{% endif %}
+    <form action="{{ url_for('admin_kitchen_advance', order_id=o.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if o.status == 'pending' %}
+      <button type="submit" class="btn btn-primary btn-block">Start Preparing</button>
+      {% else %}
+      <button type="submit" class="btn btn-primary btn-block">Mark Ready</button>
+      {% endif %}
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
